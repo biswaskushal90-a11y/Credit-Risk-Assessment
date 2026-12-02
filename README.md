@@ -5,7 +5,16 @@ CreditLens predicts whether a loan applicant is likely to **default**. A tuned a
 You send applicant details (age, income, loan amount, grade, …) and get back a **default probability** and a **High Risk / Low Risk** decision.
 
 ---
+## 🌐 Live Demo
 
+Experience the **Credit Risk Assessment System** live:
+
+🔗 **[Click Here to Access the Live Application](https://credit-risk-assessment-7t2z.onrender.com)**
+
+The application is deployed on **Render**, making it accessible globally through a web browser. Users can interact with the system, submit applicant details, and receive credit risk predictions powered by the trained Machine Learning model.
+
+> **Note:** If the application is inactive, the first request may take a few moments to load due to Render's free-tier hosting.
+> ---
 ## Table of Contents
 
 1. [What the project does](#1-what-the-project-does)
