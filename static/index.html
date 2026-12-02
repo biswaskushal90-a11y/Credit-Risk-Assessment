@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Risk Assessment · Loan Risk Predictor</title>
+  <meta name="description" content="Estimate the default risk of a loan application with a machine learning model." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Floating pastel background -->
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+  </div>
+
+  <div class="app">
+    <header class="hero">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+          <path d="M9 12l2.2 2.2L15.5 10" />
+        </svg>
+      </div>
+      <h1>Credit<span>Risk<span>Assessment</span></h1>
+      <p>Fill in the application details and get an instant, model-driven estimate of default risk.</p>
+    </header>
+
+    <main class="layout">
+      <!-- ================= FORM ================= -->
+      <form id="loanForm" class="card form-card" autocomplete="off">
+
+        <div class="samples">
+          <span>Try a sample</span>
+          <button type="button" class="pill" data-sample="safe">Steady borrower</button>
+          <button type="button" class="pill" data-sample="risky">Stretched borrower</button>
+        </div>
+
+        <!-- Section 1 -->
+        <section class="section">
+          <h2 class="section-title"><i>1</i> About the applicant</h2>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="person_age">Age</label>
+              <output for="person_age" data-suffix=" yrs">28 yrs</output>
+            </div>
+            <input type="range" id="person_age" min="18" max="80" step="1" value="28" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="person_income">Annual income</label></div>
+            <div class="input-wrap">
+              <span class="prefix">$</span>
+              <input type="number" id="person_income" min="1000" step="100" value="60000" required inputmode="decimal" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label>Home ownership</label></div>
+            <div class="chips" role="radiogroup" aria-label="Home ownership">
+              <label class="chip"><input type="radio" name="person_home_ownership" value="RENT" checked /><span>Rent</span></label>
+              <label class="chip"><input type="radio" name="person_home_ownership" value="MORTGAGE" /><span>Mortgage</span></label>
+              <label class="chip"><input type="radio" name="person_home_ownership" value="OWN" /><span>Own</span></label>
+              <label class="chip"><input type="radio" name="person_home_ownership" value="OTHER" /><span>Other</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="person_emp_length">Employment length</label>
+              <output for="person_emp_length" data-suffix=" yrs">4 yrs</output>
+            </div>
+            <input type="range" id="person_emp_length" min="0" max="40" step="0.5" value="4" />
+          </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="section">
+          <h2 class="section-title"><i>2</i> The loan</h2>
+
+          <div class="field">
+            <div class="field-head"><label>Purpose</label></div>
+            <div class="chips" role="radiogroup" aria-label="Loan intent">
+              <label class="chip"><input type="radio" name="loan_intent" value="PERSONAL" checked /><span>Personal</span></label>
+              <label class="chip"><input type="radio" name="loan_intent" value="EDUCATION" /><span>Education</span></label>
+              <label class="chip"><input type="radio" name="loan_intent" value="MEDICAL" /><span>Medical</span></label>
+              <label class="chip"><input type="radio" name="loan_intent" value="VENTURE" /><span>Venture</span></label>
+              <label class="chip"><input type="radio" name="loan_intent" value="HOMEIMPROVEMENT" /><span>Home improvement</span></label>
+              <label class="chip"><input type="radio" name="loan_intent" value="DEBTCONSOLIDATION" /><span>Debt consolidation</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="loan_amnt">Loan amount</label></div>
+            <div class="input-wrap">
+              <span class="prefix">$</span>
+              <input type="number" id="loan_amnt" min="500" step="100" value="10000" required inputmode="decimal" />
+            </div>
+          </div>
+
+          <div class="lti" id="lti">
+            <div class="lti-head">
+              <span>Loan as a share of income</span>
+              <strong id="ltiValue">17%</strong>
+            </div>
+            <div class="lti-bar"><span id="ltiBar"></span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="loan_int_rate">Interest rate</label>
+              <output for="loan_int_rate" data-suffix="%" data-decimals="1">11.0%</output>
+            </div>
+            <input type="range" id="loan_int_rate" min="5" max="25" step="0.1" value="11" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label>Loan grade</label></div>
+            <div class="chips grades" role="radiogroup" aria-label="Loan grade">
+              <label class="chip" style="--g1:#b4ecd3;--g2:#d9f8ea"><input type="radio" name="loan_grade" value="A" /><span>A</span></label>
+              <label class="chip" style="--g1:#c3eeb8;--g2:#e4f9d9"><input type="radio" name="loan_grade" value="B" checked /><span>B</span></label>
+              <label class="chip" style="--g1:#f3eeaa;--g2:#fbf8d2"><input type="radio" name="loan_grade" value="C" /><span>C</span></label>
+              <label class="chip" style="--g1:#ffdfa8;--g2:#ffeed3"><input type="radio" name="loan_grade" value="D" /><span>D</span></label>
+              <label class="chip" style="--g1:#ffc7a3;--g2:#ffe2d0"><input type="radio" name="loan_grade" value="E" /><span>E</span></label>
+              <label class="chip" style="--g1:#ffb3b3;--g2:#ffd9d9"><input type="radio" name="loan_grade" value="F" /><span>F</span></label>
+              <label class="chip" style="--g1:#ff9fc0;--g2:#ffd0e1"><input type="radio" name="loan_grade" value="G" /><span>G</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="section">
+          <h2 class="section-title"><i>3</i> Credit history</h2>
+
+          <div class="field">
+            <div class="field-head"><label>Previous default on file?</label></div>
+            <div class="chips" role="radiogroup" aria-label="Default on file">
+              <label class="chip"><input type="radio" name="cb_person_default_on_file" value="N" checked /><span>No</span></label>
+              <label class="chip"><input type="radio" name="cb_person_default_on_file" value="Y" /><span>Yes</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="cb_person_cred_hist_length">Credit history length</label>
+              <output for="cb_person_cred_hist_length" data-suffix=" yrs">5 yrs</output>
+            </div>
+            <input type="range" id="cb_person_cred_hist_length" min="2" max="30" step="1" value="5" />
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="btn-label">Analyse risk</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <button type="reset" class="btn-ghost">Reset</button>
+        </div>
+      </form>
+
+      <!-- ================= RESULT ================= -->
+      <aside class="card result-card" id="resultCard" data-state="idle" aria-live="polite">
+
+        <!-- idle -->
+        <div class="state state-idle">
+          <svg viewBox="0 0 160 160" class="idle-art" aria-hidden="true">
+            <defs>
+              <linearGradient id="idleGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#c9b6ff" />
+                <stop offset="1" stop-color="#ffc2d9" />
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="66" fill="url(#idleGrad)" opacity=".35" class="idle-pulse" />
+            <circle cx="80" cy="80" r="46" fill="url(#idleGrad)" />
+            <path d="M60 82l14 14 28-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <g class="orbit"><circle cx="80" cy="8" r="6" fill="#b6efd6" /></g>
+            <g class="orbit slow"><circle cx="80" cy="152" r="5" fill="#ffd8bd" /></g>
+          </svg>
+          <h3>Your result will appear here</h3>
+          <p>Complete the form and press <b>Analyse risk</b>. You can also try one of the samples to see how it works.</p>
+        </div>
+
+        <!-- loading -->
+        <div class="state state-loading">
+          <div class="loader"><span></span><span></span><span></span></div>
+          <h3>Crunching the numbers</h3>
+          <p>The model is weighing the application.</p>
+        </div>
+
+        <!-- result -->
+        <div class="state state-result">
+          <div class="gauge-wrap" id="gaugeWrap">
+            <svg viewBox="0 0 200 200" class="gauge-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="gradLow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8fe3bd" />
+                  <stop offset="1" stop-color="#9fcdfd" />
+                </linearGradient>
+                <linearGradient id="gradHigh" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffb199" />
+                  <stop offset="1" stop-color="#ff8fb7" />
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="100" cy="100" r="84" />
+              <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="84" transform="rotate(-90 100 100)" />
+              <g id="thresholdTick"><line x1="100" y1="3" x2="100" y2="29" /></g>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-number"><span id="probValue">0.0</span><small>%</small></div>
+              <em>default probability</em>
+            </div>
+          </div>
+
+          <div class="badge" id="riskBadge">Low Risk</div>
+          <p class="risk-text" id="riskText"></p>
+
+          <div class="stats">
+            <div class="stat"><span>Probability</span><strong id="statProb">–</strong></div>
+            <div class="stat"><span>Cut-off</span><strong id="statThr">–</strong></div>
+            <div class="stat"><span>Loan / income</span><strong id="statLti">–</strong></div>
+          </div>
+          <p class="legend"><i></i> The dark tick on the ring marks the model's decision threshold.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      Predictions are statistical estimates from a machine learning model and are not financial advice.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="alert"></div>
+  <script src="/static/script.js"></script>
+</body>
+</html>
